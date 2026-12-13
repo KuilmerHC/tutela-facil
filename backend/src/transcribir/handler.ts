@@ -5,8 +5,8 @@ import {
   StartTranscriptionJobCommand,
   GetTranscriptionJobCommand,
 } from "@aws-sdk/client-transcribe";
-import { S3Client, PutObjectCommand, GetObjectCommand, HeadObjectCommand } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { S3Client, GetObjectCommand, HeadObjectCommand } from "@aws-sdk/client-s3";
+import { createPresignedPost } from "@aws-sdk/s3-presigned-post";
 import { parseBody, ok, fail, HttpError } from "../shared/http";
 
 const transcribe = new TranscribeClient({});
@@ -29,12 +29,15 @@ export const handler = async (event: APIGatewayProxyEventV2) => {
     switch (body.accion) {
       case "subir": {
         const key = `audios/${randomUUID()}.webm`;
-        const url_subida = await getSignedUrl(
-          s3,
-          new PutObjectCommand({ Bucket, Key: key, ContentType: "audio/webm" }),
-          { expiresIn: 300 },
-        );
-        return ok({ key, url_subida });
+        // S3 rechaza la subida si el archivo supera MAX_AUDIO o no es audio/webm.
+        const { url, fields } = await createPresignedPost(s3, {
+          Bucket,
+          Key: key,
+          Conditions: [["content-length-range", 1, MAX_AUDIO], { "Content-Type": "audio/webm" }],
+          Fields: { "Content-Type": "audio/webm" },
+          Expires: 300,
+        });
+        return ok({ key, url_subida: url, campos: fields });
       }
 
       case "iniciar": {

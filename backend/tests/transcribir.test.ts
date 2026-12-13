@@ -13,6 +13,10 @@ import type { APIGatewayProxyEventV2 } from "aws-lambda";
 vi.mock("@aws-sdk/s3-request-presigner", () => ({
   getSignedUrl: vi.fn(async () => "https://s3.example/subida?firma"),
 }));
+vi.mock("@aws-sdk/s3-presigned-post", () => ({
+  createPresignedPost: vi.fn(async () => ({ url: "https://s3.example/", fields: { key: "k", Policy: "p" } })),
+}));
+const { createPresignedPost } = await import("@aws-sdk/s3-presigned-post");
 const { handler } = await import("../src/transcribir/handler");
 
 const transcribe = mockClient(TranscribeClient);
@@ -38,7 +42,15 @@ describe("POST /transcribir", () => {
     const r = await llamar({ accion: "subir" });
     expect(r.status).toBe(200);
     expect(r.json.key).toMatch(/^audios\/[0-9a-f-]{36}\.webm$/);
-    expect(r.json.url_subida).toBe("https://s3.example/subida?firma");
+    expect(r.json.url_subida).toBe("https://s3.example/");
+    expect(r.json.campos).toEqual({ key: "k", Policy: "p" });
+  });
+
+  it("subir limita el tamaño del audio desde S3", async () => {
+    await llamar({ accion: "subir" });
+    const opciones = vi.mocked(createPresignedPost).mock.calls.at(-1)![1];
+    expect(opciones.Conditions).toContainEqual(["content-length-range", 1, 5 * 1024 * 1024]);
+    expect(opciones.Conditions).toContainEqual({ "Content-Type": "audio/webm" });
   });
 
   it("iniciar rechaza keys que no son de audios", async () => {
