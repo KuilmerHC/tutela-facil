@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build": "PATH=\"$PWD/node_modules/.bin:$PATH\" sam build",
+    "deploy": "sam deploy"
   },
   "dependencies": {
     "@aws-sdk/client-bedrock-runtime": "^3.1189.0",

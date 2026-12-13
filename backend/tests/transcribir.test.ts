@@ -5,7 +5,7 @@ import {
   StartTranscriptionJobCommand,
   GetTranscriptionJobCommand,
 } from "@aws-sdk/client-transcribe";
-import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, GetObjectCommand, HeadObjectCommand } from "@aws-sdk/client-s3";
 import { sdkStreamMixin } from "@smithy/util-stream";
 import { Readable } from "node:stream";
 import type { APIGatewayProxyEventV2 } from "aws-lambda";
@@ -45,7 +45,15 @@ describe("POST /transcribir", () => {
     expect((await llamar({ accion: "iniciar", key: "../x" })).status).toBe(400);
   });
 
+  it("iniciar rechaza audios de más de 5 MB", async () => {
+    s3.on(HeadObjectCommand).resolves({ ContentLength: 5 * 1024 * 1024 + 1 });
+    transcribe.on(StartTranscriptionJobCommand).resolves({});
+    expect((await llamar({ accion: "iniciar", key: `audios/${UUID}.webm` })).status).toBe(400);
+    expect(transcribe.commandCalls(StartTranscriptionJobCommand)).toHaveLength(0);
+  });
+
   it("iniciar arranca el trabajo en es-US con webm", async () => {
+    s3.on(HeadObjectCommand).resolves({ ContentLength: 20000 });
     transcribe.on(StartTranscriptionJobCommand).resolves({});
     const r = await llamar({ accion: "iniciar", key: `audios/${UUID}.webm` });
     expect(r.status).toBe(200);

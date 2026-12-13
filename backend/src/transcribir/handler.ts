@@ -5,7 +5,7 @@ import {
   StartTranscriptionJobCommand,
   GetTranscriptionJobCommand,
 } from "@aws-sdk/client-transcribe";
-import { S3Client, PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, PutObjectCommand, GetObjectCommand, HeadObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { parseBody, ok, fail, HttpError } from "../shared/http";
 
@@ -14,6 +14,7 @@ const s3 = new S3Client({});
 
 const KEY_AUDIO = /^audios\/[0-9a-f-]{36}\.webm$/;
 const TRABAJO = /^tf-[0-9a-f-]{36}$/;
+const MAX_AUDIO = 5 * 1024 * 1024; // ~5 min de voz en webm/opus
 
 function validar(valor: unknown, patron: RegExp): string {
   if (typeof valor !== "string" || !patron.test(valor)) throw new HttpError(400, "Solicitud inválida");
@@ -38,6 +39,10 @@ export const handler = async (event: APIGatewayProxyEventV2) => {
 
       case "iniciar": {
         const key = validar(body.key, KEY_AUDIO);
+        const meta = await s3.send(new HeadObjectCommand({ Bucket, Key: key }));
+        if (!meta.ContentLength || meta.ContentLength > MAX_AUDIO) {
+          throw new HttpError(400, "El audio es demasiado largo. Intenta con un mensaje más corto.");
+        }
         const trabajo = `tf-${randomUUID()}`;
         await transcribe.send(
           new StartTranscriptionJobCommand({

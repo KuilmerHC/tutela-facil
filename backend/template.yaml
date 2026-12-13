@@ -1,0 +1,147 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: TutelaFacil - asistente guiado para tutelas de salud (backend serverless)
+
+Parameters:
+  ModelId:
+    Type: String
+    Default: us.amazon.nova-pro-v1:0
+    Description: ID del modelo o perfil de inferencia de Amazon Bedrock (Nova o Claude)
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Architectures: [arm64]
+    MemorySize: 512
+    Timeout: 29
+    Environment:
+      Variables:
+        BUCKET: !Ref ArchivosBucket
+        MODEL_ID: !Ref ModelId
+
+Resources:
+  ArchivosBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: BorrarEnUnDia
+            Status: Enabled
+            ExpirationInDays: 1
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins: ["*"]
+            AllowedMethods: [PUT, GET]
+            AllowedHeaders: [content-type]
+            MaxAge: 3000
+
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: ["*"]
+        AllowMethods: [POST, OPTIONS]
+        AllowHeaders: [content-type]
+        MaxAge: 3600
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 5
+        ThrottlingBurstLimit: 10
+
+  EntrevistaFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: handler.handler
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [bedrock:InvokeModel, aws-marketplace:ViewSubscriptions, aws-marketplace:Subscribe]
+              Resource: "*"
+      Events:
+        Post:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /entrevista, Method: POST }
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties: { EntryPoints: [src/entrevista/handler.ts], Format: esm, OutExtension: [.js=.mjs], Target: es2022, Minify: true }
+
+  TutelaFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: handler.handler
+      Policies:
+        - S3CrudPolicy: { BucketName: !Ref ArchivosBucket }
+        - Statement:
+            - Effect: Allow
+              Action: [bedrock:InvokeModel, aws-marketplace:ViewSubscriptions, aws-marketplace:Subscribe]
+              Resource: "*"
+      Events:
+        Post:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /tutela, Method: POST }
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties: { EntryPoints: [src/tutela/handler.ts], Format: esm, OutExtension: [.js=.mjs], Target: es2022, Minify: true }
+
+  VozFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: handler.handler
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [polly:SynthesizeSpeech]
+              Resource: "*"
+      Events:
+        Post:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /voz, Method: POST }
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties: { EntryPoints: [src/voz/handler.ts], Format: esm, OutExtension: [.js=.mjs], Target: es2022, Minify: true }
+
+  TranscribirFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: handler.handler
+      Policies:
+        - S3CrudPolicy: { BucketName: !Ref ArchivosBucket }
+        - Statement:
+            - Effect: Allow
+              Action: [transcribe:StartTranscriptionJob, transcribe:GetTranscriptionJob]
+              Resource: "*"
+      Events:
+        Post:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /transcribir, Method: POST }
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties: { EntryPoints: [src/transcribir/handler.ts], Format: esm, OutExtension: [.js=.mjs], Target: es2022, Minify: true }
+
+  EntrevistaLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: !Sub "/aws/lambda/${EntrevistaFn}", RetentionInDays: 7 }
+  TutelaLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: !Sub "/aws/lambda/${TutelaFn}", RetentionInDays: 7 }
+  VozLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: !Sub "/aws/lambda/${VozFn}", RetentionInDays: 7 }
+  TranscribirLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: !Sub "/aws/lambda/${TranscribirFn}", RetentionInDays: 7 }
+
+Outputs:
+  ApiUrl:
+    Description: URL base de la API (usar como VITE_API_URL en el frontend)
+    Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com"
+  Bucket:
+    Value: !Ref ArchivosBucket
