@@ -1,0 +1,74 @@
+import { randomUUID } from "node:crypto";
+import type { APIGatewayProxyEventV2 } from "aws-lambda";
+import {
+  TranscribeClient,
+  StartTranscriptionJobCommand,
+  GetTranscriptionJobCommand,
+} from "@aws-sdk/client-transcribe";
+import { S3Client, PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { parseBody, ok, fail, HttpError } from "../shared/http";
+
+const transcribe = new TranscribeClient({});
+const s3 = new S3Client({});
+
+const KEY_AUDIO = /^audios\/[0-9a-f-]{36}\.webm$/;
+const TRABAJO = /^tf-[0-9a-f-]{36}$/;
+
+function validar(valor: unknown, patron: RegExp): string {
+  if (typeof valor !== "string" || !patron.test(valor)) throw new HttpError(400, "Solicitud inválida");
+  return valor;
+}
+
+export const handler = async (event: APIGatewayProxyEventV2) => {
+  try {
+    const body = parseBody<Record<string, unknown>>(event);
+    const Bucket = process.env.BUCKET!;
+
+    switch (body.accion) {
+      case "subir": {
+        const key = `audios/${randomUUID()}.webm`;
+        const url_subida = await getSignedUrl(
+          s3,
+          new PutObjectCommand({ Bucket, Key: key, ContentType: "audio/webm" }),
+          { expiresIn: 300 },
+        );
+        return ok({ key, url_subida });
+      }
+
+      case "iniciar": {
+        const key = validar(body.key, KEY_AUDIO);
+        const trabajo = `tf-${randomUUID()}`;
+        await transcribe.send(
+          new StartTranscriptionJobCommand({
+            TranscriptionJobName: trabajo,
+            LanguageCode: "es-US",
+            MediaFormat: "webm",
+            Media: { MediaFileUri: `s3://${Bucket}/${key}` },
+            OutputBucketName: Bucket,
+            OutputKey: `transcripciones/${trabajo}.json`,
+          }),
+        );
+        return ok({ trabajo });
+      }
+
+      case "estado": {
+        const trabajo = validar(body.trabajo, TRABAJO);
+        const r = await transcribe.send(new GetTranscriptionJobCommand({ TranscriptionJobName: trabajo }));
+        const estado = r.TranscriptionJob?.TranscriptionJobStatus;
+        if (estado === "FAILED") return ok({ estado: "error" });
+        if (estado !== "COMPLETED") return ok({ estado: "en_proceso" });
+
+        const obj = await s3.send(new GetObjectCommand({ Bucket, Key: `transcripciones/${trabajo}.json` }));
+        const json = JSON.parse((await obj.Body?.transformToString()) ?? "{}");
+        const texto: string = json?.results?.transcripts?.[0]?.transcript ?? "";
+        return ok({ estado: "listo", texto });
+      }
+
+      default:
+        throw new HttpError(400, "Acción no válida");
+    }
+  } catch (err) {
+    return fail(err);
+  }
+};
