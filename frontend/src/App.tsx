@@ -1,122 +1,90 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useReducer, useRef } from 'react'
+import { reducir, estadoInicial } from './flujo'
+import { entrevistar, generarTutela } from './api'
+import { Bienvenida } from './pantallas/Bienvenida'
+import { QuePaso } from './pantallas/QuePaso'
+import { Preguntas } from './pantallas/Preguntas'
+import { Datos } from './pantallas/Datos'
+import { Revision } from './pantallas/Revision'
+import { Listo } from './pantallas/Listo'
+import { NoAplica } from './pantallas/NoAplica'
+import { AvisoError } from './components/AvisoError'
+import type { Categoria, DatosPersona, RespuestaPrevia } from './tipos'
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [e, despachar] = useReducer(reducir, estadoInicial)
+  const ultimo = useRef<() => Promise<void>>(async () => {})
+
+  const ejecutar = (fn: () => Promise<void>) => {
+    ultimo.current = fn
+    fn().catch((err: Error) => despachar({ tipo: 'ERROR', mensaje: err.message }))
+  }
+
+  const preguntar = (categoria: Categoria, relato: string, respuestas: RespuestaPrevia[]) =>
+    ejecutar(async () => {
+      const salida = await entrevistar({ categoria, relato, respuestas })
+      despachar({ tipo: 'RESULTADO_ENTREVISTA', salida })
+    })
+
+  const enviarRelato = (categoria: Categoria, relato: string) => {
+    despachar({ tipo: 'ENVIAR_RELATO', categoria, relato })
+    preguntar(categoria, relato, [])
+  }
+
+  const responder = (respuesta: string) => {
+    if (!e.preguntaActual || !e.categoria) return
+    const respuestas = [...e.respuestas, { pregunta: e.preguntaActual.pregunta, respuesta }]
+    despachar({ tipo: 'RESPONDER', respuesta })
+    preguntar(e.categoria, e.relato, respuestas)
+  }
+
+  const enviarDatos = (datos: DatosPersona) => {
+    if (!e.caso) return
+    const caso = e.caso
+    despachar({ tipo: 'ENVIAR_DATOS', datos })
+    ejecutar(async () => {
+      const resultado = await generarTutela({ caso, datos })
+      despachar({ tipo: 'RESULTADO_TUTELA', resultado })
+    })
+  }
+
+  const reintentar = () => {
+    despachar({ tipo: 'ERROR', mensaje: '' })
+    ejecutar(ultimo.current)
+  }
+
+  const reiniciar = () => despachar({ tipo: 'REINICIAR' })
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      <a className="saltar" href="#contenido">Ir al contenido</a>
+      <div className="marca">
+        <span className="marca-nombre">TutelaFácil</span>
+        <span className="marca-lema">Tu derecho a la salud, paso a paso</span>
+      </div>
+      <main id="contenido">
+        {e.pantalla === 'bienvenida' && <Bienvenida onEmpezar={() => despachar({ tipo: 'INICIAR' })} />}
+        {e.pantalla === 'que_paso' && <QuePaso cargando={e.cargando} onEnviar={enviarRelato} />}
+        {e.pantalla === 'preguntas' && e.preguntaActual && (
+          <Preguntas
+            numero={e.respuestas.length + 1}
+            pregunta={e.preguntaActual.pregunta}
+            opciones={e.preguntaActual.opciones}
+            cargando={e.cargando}
+            onResponder={responder}
+          />
+        )}
+        {e.pantalla === 'datos' && <Datos cargando={e.cargando} onEnviar={enviarDatos} />}
+        {e.pantalla === 'revision' && e.caso && e.resultado && (
+          <Revision caso={e.caso} resultado={e.resultado} onConfirmar={() => despachar({ tipo: 'CONFIRMAR' })} onCorregir={() => despachar({ tipo: 'CORREGIR' })} />
+        )}
+        {e.pantalla === 'listo' && e.resultado && <Listo resultado={e.resultado} onReiniciar={reiniciar} />}
+        {e.pantalla === 'no_aplica' && <NoAplica mensaje={e.mensaje ?? ''} onReiniciar={reiniciar} />}
+        {e.error && <AvisoError mensaje={e.error} onReintentar={reintentar} />}
+      </main>
+      <footer className="pie">
+        Proyecto para el Hackathon AWS desde Cero. Orientación general; no es asesoría jurídica. Usa solo datos de prueba en la demo.
+      </footer>
     </>
   )
 }
-
-export default App
