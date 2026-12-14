@@ -5,7 +5,7 @@ Description: TutelaFacil - asistente guiado para tutelas de salud (backend serve
 Parameters:
   ModelId:
     Type: String
-    Default: us.amazon.nova-pro-v1:0
+    Default: us.amazon.nova-2-lite-v1:0
     Description: ID del modelo o perfil de inferencia de Amazon Bedrock (Nova o Claude)
 
 Globals:
