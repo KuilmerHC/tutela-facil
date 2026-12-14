@@ -4,7 +4,7 @@
 
 Proyecto para el **Hackathon AWS desde Cero** de Código Facilito, reto 3: Impacto Social.
 
-- **Demo:** `https://<pendiente>.amplifyapp.com`
+- **Demo:** https://main.dp3jrjzr1d4j2.amplifyapp.com
 - **Video:** `<pendiente>`
 
 ## El problema
@@ -92,9 +92,11 @@ npm run build
 sam deploy --region us-east-2 --parameter-overrides ModelId=us.amazon.nova-pro-v1:0
 # copia el valor de ApiUrl que aparece en Outputs
 
-# 2. Frontend
-# En la consola de Amplify: Create app → GitHub → este repositorio → monorepo con la carpeta "frontend"
-# Variable de entorno: VITE_API_URL = <ApiUrl>
+# 2. Frontend (Amplify Hosting)
+aws amplify create-app --region us-east-2 --name tutela-facil --platform WEB
+aws amplify create-branch --region us-east-2 --app-id <APP_ID> --branch-name main
+scripts/desplegar-frontend.sh <APP_ID> <ApiUrl> us-east-2
+# Alternativa: conectar este repositorio desde la consola de Amplify (monorepo "frontend", variable VITE_API_URL)
 ```
 
 Para borrar todo: `sam delete --stack-name tutela-facil` y eliminar la app en Amplify.
