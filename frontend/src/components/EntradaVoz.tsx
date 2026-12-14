@@ -8,7 +8,16 @@ const Reconocimiento = (): any => (window as any).SpeechRecognition ?? (window a
 
 const SIN_MICROFONO = 'No pudimos usar el micrófono. Puedes escribirlo aquí.'
 
-export function EntradaVoz({ onTexto, transcribir = transcribirAudio }: { onTexto: (texto: string) => void; transcribir?: (audio: Blob) => Promise<string> }) {
+// Amazon Transcribe no está incluido en el plan gratuito de AWS: se activa con VITE_USAR_TRANSCRIBE=true.
+const TRANSCRIBE_ACTIVO = import.meta.env.VITE_USAR_TRANSCRIBE === 'true'
+
+interface Props {
+  onTexto: (texto: string) => void
+  usarTranscribe?: boolean
+  transcribir?: (audio: Blob) => Promise<string>
+}
+
+export function EntradaVoz({ onTexto, usarTranscribe = TRANSCRIBE_ACTIVO, transcribir = transcribirAudio }: Props) {
   const [modo, setModo] = useState<Modo>('listo')
   const [aviso, setAviso] = useState('')
   const grabador = useRef<MediaRecorder | null>(null)
@@ -42,7 +51,7 @@ export function EntradaVoz({ onTexto, transcribir = transcribirAudio }: { onText
 
   const empezar = async () => {
     setAviso('')
-    if (usarNavegador.current && Reconocimiento()) return dictarConNavegador()
+    if (!usarTranscribe || (usarNavegador.current && Reconocimiento())) return dictarConNavegador()
     if (typeof MediaRecorder === 'undefined' || !navigator.mediaDevices?.getUserMedia) return dictarConNavegador()
     try {
       const flujo = await navigator.mediaDevices.getUserMedia({ audio: true })

@@ -102,7 +102,7 @@ describe('EntradaVoz con micrófono', () => {
     const start = vi.fn()
     vi.stubGlobal('webkitSpeechRecognition', class { start = start })
 
-    render(<EntradaVoz onTexto={nada} transcribir={() => Promise.reject(new Error('timeout'))} />)
+    render(<EntradaVoz onTexto={nada} usarTranscribe transcribir={() => Promise.reject(new Error('timeout'))} />)
     await userEvent.click(screen.getByRole('button', { name: /Hablar/ }))
     await userEvent.click(await screen.findByRole('button', { name: /Terminar de hablar/ }))
     expect(await screen.findByText(/Vuelve a intentarlo/)).toBeInTheDocument()
@@ -110,6 +110,23 @@ describe('EntradaVoz con micrófono', () => {
     await userEvent.click(screen.getByRole('button', { name: /Hablar/ }))
     expect(start).toHaveBeenCalled()
     expect(getUserMedia).toHaveBeenCalledTimes(1)
+    vi.unstubAllGlobals()
+    Object.defineProperty(navigator, 'mediaDevices', { value: undefined, configurable: true })
+  })
+})
+
+describe('EntradaVoz sin Transcribe', () => {
+  it('usa el dictado del navegador sin pedir el micrófono para grabar', async () => {
+    const getUserMedia = vi.fn()
+    Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia }, configurable: true })
+    vi.stubGlobal('MediaRecorder', class { static isTypeSupported = () => true })
+    const start = vi.fn()
+    vi.stubGlobal('webkitSpeechRecognition', class { start = start })
+
+    render(<EntradaVoz onTexto={nada} usarTranscribe={false} />)
+    await userEvent.click(screen.getByRole('button', { name: /Hablar/ }))
+    expect(start).toHaveBeenCalled()
+    expect(getUserMedia).not.toHaveBeenCalled()
     vi.unstubAllGlobals()
     Object.defineProperty(navigator, 'mediaDevices', { value: undefined, configurable: true })
   })

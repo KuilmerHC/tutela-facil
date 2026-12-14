@@ -52,7 +52,7 @@ flowchart LR
 | **Lambda (Node.js 22, arm64)** | Cuatro funciones pequeñas sin servidor que mantener. Se definen con **AWS SAM**. |
 | **Bedrock** | Entiende el relato libre, hace las preguntas que faltan y redacta los hechos y las peticiones de la tutela. Usa *tool use* para obtener JSON validado. |
 | **Polly** | Lee en voz alta cada pantalla y el resumen de la tutela. |
-| **Transcribe** | Convierte en texto lo que la persona dice por el micrófono. |
+| **Transcribe** (opcional) | Convierte en texto lo que la persona dice por el micrófono. No está incluido en el plan gratuito de AWS, así que la demo usa el dictado del navegador. Se activa con `VITE_USAR_TRANSCRIBE=true`. |
 | **S3** | Guarda el PDF y el audio de forma temporal. El bucket es privado, el enlace del PDF dura 1 hora y los objetos se borran a las 24 horas. |
 | **CloudWatch Logs** | Registros con retención de 7 días y sin datos personales. |
 
@@ -76,19 +76,19 @@ docs/      Diseño, plan y guion del video
 
 ```bash
 cd backend && npm ci && npm test     # 54 pruebas
-cd frontend && npm ci && npm test    # 29 pruebas
+cd frontend && npm ci && npm test    # 30 pruebas
 ```
 
 ## Desplegar
 
-Requisitos: cuenta de AWS, AWS CLI configurada en `us-east-1` y SAM CLI.
+Requisitos: cuenta de AWS, AWS CLI configurada (`aws login`) y SAM CLI. Usa la región de tu cuenta, por ejemplo `us-east-2`.
 
 ```bash
 # 1. Backend
 cd backend
 npm ci
 npm run build
-sam deploy --parameter-overrides ModelId=us.amazon.nova-pro-v1:0
+sam deploy --region us-east-2 --parameter-overrides ModelId=us.amazon.nova-pro-v1:0
 # copia el valor de ApiUrl que aparece en Outputs
 
 # 2. Frontend
