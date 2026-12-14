@@ -3,7 +3,8 @@ import type { APIGatewayProxyEventV2 } from "aws-lambda";
 import { S3Client, PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { parseBody, ok, fail, texto, HttpError } from "../shared/http";
-import { callTool, esListaTextos } from "../shared/bedrock";
+import { callTool, conRespaldo, esListaTextos } from "../shared/bedrock";
+import { redaccionGuiada } from "../guiado/guiado";
 import { esCaso } from "../entrevista/handler";
 import type { Caso, DatosPersona, Redaccion } from "../shared/types";
 import { buildTutelaDoc, docATexto, anexosPara } from "./plantilla";
@@ -55,14 +56,18 @@ export const handler = async (event: APIGatewayProxyEventV2) => {
     const datos = leerDatos(body.datos);
 
     // Solo el caso (sin datos personales) va al modelo.
-    const red = await callTool({
-      system: SYSTEM_REDACCION,
-      messages: [{ role: "user", content: [{ text: `Caso:\n${JSON.stringify(caso, null, 2)}` }] }],
-      toolName: "redactar_tutela",
-      description: "Devuelve los hechos y las pretensiones de la tutela.",
-      schema: SCHEMA_REDACCION,
-      validate: esRedaccion,
-    });
+    const red = await conRespaldo(
+      () =>
+        callTool({
+          system: SYSTEM_REDACCION,
+          messages: [{ role: "user", content: [{ text: `Caso:\n${JSON.stringify(caso, null, 2)}` }] }],
+          toolName: "redactar_tutela",
+          description: "Devuelve los hechos y las pretensiones de la tutela.",
+          schema: SCHEMA_REDACCION,
+          validate: esRedaccion,
+        }),
+      () => redaccionGuiada(caso),
+    );
 
     const doc = buildTutelaDoc(caso, datos, red, new Date());
     const pdf = await renderPdf(doc);

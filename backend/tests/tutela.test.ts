@@ -66,6 +66,13 @@ describe("POST /tutela", () => {
     expect(enviado).not.toContain("José Muñoz Peña");
   });
 
+  it("si Bedrock rechaza la operación, redacta con la plantilla guiada", async () => {
+    bedrock.on(ConverseCommand).rejects(Object.assign(new Error("Operation not allowed"), { name: "ValidationException" }));
+    const r = await llamar({ caso: caso(), datos: datos() });
+    expect(r.status).toBe(200);
+    expect(r.json.texto_tutela).toContain("insulina glargina");
+  });
+
   it("rechaza nombre vacío", async () => {
     expect((await llamar({ caso: caso(), datos: datos({ nombre: "" }) })).status).toBe(400);
   });

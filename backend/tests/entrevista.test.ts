@@ -85,6 +85,14 @@ describe("POST /entrevista", () => {
     expect(esquema).toContain('"enum":["completo","no_aplica"]');
   });
 
+  it("si Bedrock rechaza la operación, sigue con el modo guiado", async () => {
+    bedrock.on(ConverseCommand).rejects(Object.assign(new Error("Operation not allowed"), { name: "ValidationException" }));
+    const r = await llamar(base);
+    expect(r.status).toBe(200);
+    expect(r.json.estado).toBe("pregunta");
+    expect(r.json.pregunta).toContain("medicamento");
+  });
+
   it("usa el modelo configurado", async () => {
     conTool({ estado: "pregunta", pregunta: "¿Desde cuándo?" });
     await llamar(base);

@@ -1,6 +1,7 @@
 import type { APIGatewayProxyEventV2 } from "aws-lambda";
 import { parseBody, ok, fail, texto, HttpError } from "../shared/http";
-import { callTool, esTexto, ERROR_MODELO } from "../shared/bedrock";
+import { callTool, conRespaldo, esTexto, ERROR_MODELO } from "../shared/bedrock";
+import { entrevistaGuiada } from "../guiado/guiado";
 import { CATEGORIAS, type Caso, type Categoria, type RespuestaPrevia } from "../shared/types";
 import { SYSTEM_ENTREVISTA, SCHEMA_ENTREVISTA, SCHEMA_CIERRE, CIERRE_FORZADO } from "./prompt";
 
@@ -74,14 +75,18 @@ export const handler = async (event: APIGatewayProxyEventV2) => {
     ];
     if (forzarCierre) partes.push(CIERRE_FORZADO);
 
-    const salida = await callTool({
-      system: SYSTEM_ENTREVISTA,
-      messages: [{ role: "user", content: [{ text: partes.join("\n\n") }] }],
-      toolName: "responder_entrevista",
-      description: "Devuelve la siguiente pregunta, el caso completo o que el caso no aplica.",
-      schema: forzarCierre ? SCHEMA_CIERRE : SCHEMA_ENTREVISTA,
-      validate: esSalida,
-    });
+    const salida = await conRespaldo(
+      () =>
+        callTool({
+          system: SYSTEM_ENTREVISTA,
+          messages: [{ role: "user", content: [{ text: partes.join("\n\n") }] }],
+          toolName: "responder_entrevista",
+          description: "Devuelve la siguiente pregunta, el caso completo o que el caso no aplica.",
+          schema: forzarCierre ? SCHEMA_CIERRE : SCHEMA_ENTREVISTA,
+          validate: esSalida,
+        }),
+      () => entrevistaGuiada(categoria, respuestas),
+    );
 
     if (forzarCierre && salida.estado === "pregunta") throw new HttpError(502, ERROR_MODELO);
     return ok(limpiar(salida));

@@ -45,3 +45,15 @@ export const esTexto = (v: unknown, max = 2000): v is string =>
 
 export const esListaTextos = (v: unknown, min: number, max: number, largo: number): v is string[] =>
   Array.isArray(v) && v.length >= min && v.length <= max && v.every((x) => esTexto(x, largo));
+
+// Si Bedrock no está disponible (cuenta sin acceso, límite, caída), usa el modo guiado.
+// Las respuestas inválidas del modelo (HttpError 502) no activan el respaldo: se reintentan.
+export async function conRespaldo<T>(conIA: () => Promise<T>, guiado: () => T): Promise<T> {
+  try {
+    return await conIA();
+  } catch (err) {
+    if (err instanceof HttpError) throw err;
+    console.warn("Bedrock no disponible, modo guiado:", (err as Error)?.name ?? "desconocido");
+    return guiado();
+  }
+}
