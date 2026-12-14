@@ -26,10 +26,18 @@ describe("POST /voz", () => {
     expect(Buffer.from(r.json.audio_base64, "base64")).toEqual(BYTES);
   });
 
-  it("usa la voz Lupe neural en MP3", async () => {
+  it("usa la voz Lupe con el motor estándar por defecto", async () => {
+    delete process.env.POLLY_ENGINE;
     await llamar({ texto: "Hola" });
     const input = polly.commandCalls(SynthesizeSpeechCommand)[0].args[0].input;
-    expect(input).toMatchObject({ VoiceId: "Lupe", Engine: "neural", OutputFormat: "mp3" });
+    expect(input).toMatchObject({ VoiceId: "Lupe", Engine: "standard", OutputFormat: "mp3" });
+  });
+
+  it("permite elegir el motor neural por configuración", async () => {
+    process.env.POLLY_ENGINE = "neural";
+    await llamar({ texto: "Hola" });
+    expect(polly.commandCalls(SynthesizeSpeechCommand)[0].args[0].input.Engine).toBe("neural");
+    delete process.env.POLLY_ENGINE;
   });
 
   it("rechaza texto vacío", async () => {

@@ -9,7 +9,13 @@ export const handler = async (event: APIGatewayProxyEventV2) => {
     const { texto: t } = parseBody<{ texto: unknown }>(event);
     const Text = texto(t, 1500)!;
     const r = await polly.send(
-      new SynthesizeSpeechCommand({ Text, VoiceId: "Lupe", Engine: "neural", OutputFormat: "mp3" }),
+      new SynthesizeSpeechCommand({
+        Text,
+        VoiceId: "Lupe",
+        // En us-east-2 Lupe solo tiene motor estándar; en us-east-1 se puede usar "neural".
+        Engine: process.env.POLLY_ENGINE === "neural" ? "neural" : "standard",
+        OutputFormat: "mp3",
+      }),
     );
     if (!r.AudioStream) throw new HttpError(502, "No pudimos generar el audio.");
     const bytes = await r.AudioStream.transformToByteArray();
