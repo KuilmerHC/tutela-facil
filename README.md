@@ -75,8 +75,8 @@ docs/      Diseño, plan y guion del video
 ## Correr las pruebas
 
 ```bash
-cd backend && npm ci && npm test     # 51 pruebas
-cd frontend && npm ci && npm test    # 25 pruebas
+cd backend && npm ci && npm test     # 54 pruebas
+cd frontend && npm ci && npm test    # 29 pruebas
 ```
 
 ## Desplegar

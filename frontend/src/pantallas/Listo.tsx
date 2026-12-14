@@ -13,7 +13,7 @@ export function Listo({ resultado, onReiniciar }: { resultado: ResultadoTutela; 
       <a className="boton boton-principal" href={resultado.url_pdf} download="tutela.pdf">
         <span aria-hidden="true">⬇</span> Descargar mi tutela (PDF)
       </a>
-      <p className="nota">El enlace funciona durante 10 minutos. Si se vence, vuelve a crearla.</p>
+      <p className="nota">El enlace funciona durante 1 hora. Si se vence, vuelve a crearla.</p>
 
       <h2 className="subtitulo">1. Firma y junta estos papeles</h2>
       <ul className="lista-chequeo">
