@@ -49,3 +49,12 @@ export const SCHEMA_ENTREVISTA = {
   },
   required: ["estado"],
 };
+
+// Cuando ya no se permiten preguntas, el esquema solo deja cerrar la entrevista.
+export const SCHEMA_CIERRE = {
+  ...SCHEMA_ENTREVISTA,
+  properties: {
+    ...SCHEMA_ENTREVISTA.properties,
+    estado: { type: "string", enum: ["completo", "no_aplica"] },
+  },
+};

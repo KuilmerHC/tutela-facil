@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { PDFDocument } from "pdf-lib";
-import { renderPdf } from "../src/tutela/pdf";
+import { renderPdf, limpiar } from "../src/tutela/pdf";
 import { buildTutelaDoc } from "../src/tutela/plantilla";
 import { caso, datos, redaccion } from "./fixtures";
 
@@ -16,6 +16,10 @@ describe("renderPdf", () => {
     const doc = buildTutelaDoc(caso(), datos(), redaccion({ hechos: ["Me duele mucho 😢"] }), FECHA);
     const bytes = await renderPdf(doc);
     expect(bytes.length).toBeGreaterThan(0);
+  });
+
+  it("convierte los saltos de línea en espacios sin pegar palabras", () => {
+    expect(limpiar("palabra1\npalabra2\tpalabra3")).toBe("palabra1 palabra2 palabra3");
   });
 
   it("agrega páginas cuando el texto es largo", async () => {

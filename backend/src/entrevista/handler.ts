@@ -2,7 +2,7 @@ import type { APIGatewayProxyEventV2 } from "aws-lambda";
 import { parseBody, ok, fail, texto, HttpError } from "../shared/http";
 import { callTool, esTexto, ERROR_MODELO } from "../shared/bedrock";
 import { CATEGORIAS, type Caso, type Categoria, type RespuestaPrevia } from "../shared/types";
-import { SYSTEM_ENTREVISTA, SCHEMA_ENTREVISTA, CIERRE_FORZADO } from "./prompt";
+import { SYSTEM_ENTREVISTA, SCHEMA_ENTREVISTA, SCHEMA_CIERRE, CIERRE_FORZADO } from "./prompt";
 
 const MAX_PREGUNTAS = 5;
 
@@ -79,7 +79,7 @@ export const handler = async (event: APIGatewayProxyEventV2) => {
       messages: [{ role: "user", content: [{ text: partes.join("\n\n") }] }],
       toolName: "responder_entrevista",
       description: "Devuelve la siguiente pregunta, el caso completo o que el caso no aplica.",
-      schema: SCHEMA_ENTREVISTA,
+      schema: forzarCierre ? SCHEMA_CIERRE : SCHEMA_ENTREVISTA,
       validate: esSalida,
     });
 

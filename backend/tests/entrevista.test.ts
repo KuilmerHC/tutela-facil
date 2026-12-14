@@ -77,6 +77,14 @@ describe("POST /entrevista", () => {
     expect((await llamar({ ...base, respuestas: cinco })).status).toBe(502);
   });
 
+  it("con 5 respuestas el esquema ya no permite preguntar", async () => {
+    conTool({ estado: "completo", caso: caso() });
+    await llamar({ ...base, respuestas: cinco });
+    const tool = bedrock.commandCalls(ConverseCommand)[0].args[0].input.toolConfig!.tools![0];
+    const esquema = JSON.stringify(tool.toolSpec!.inputSchema!.json);
+    expect(esquema).toContain('"enum":["completo","no_aplica"]');
+  });
+
   it("usa el modelo configurado", async () => {
     conTool({ estado: "pregunta", pregunta: "¿Desde cuándo?" });
     await llamar(base);

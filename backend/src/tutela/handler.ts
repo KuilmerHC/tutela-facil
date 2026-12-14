@@ -73,7 +73,7 @@ export const handler = async (event: APIGatewayProxyEventV2) => {
     const url_pdf = await getSignedUrl(
       s3,
       new GetObjectCommand({ Bucket, Key, ResponseContentDisposition: 'attachment; filename="tutela.pdf"' }),
-      { expiresIn: 600 },
+      { expiresIn: 3600 },
     );
 
     return ok({ url_pdf, texto_tutela: docATexto(doc), anexos: anexosPara(caso) });

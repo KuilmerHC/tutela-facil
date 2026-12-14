@@ -45,6 +45,13 @@ describe("POST /tutela", () => {
     expect(put.ContentType).toBe("application/pdf");
   });
 
+  it("el enlace del PDF dura una hora", async () => {
+    const { getSignedUrl } = await import("@aws-sdk/s3-request-presigner");
+    conRedaccion(redaccion());
+    await llamar({ caso: caso(), datos: datos() });
+    expect(vi.mocked(getSignedUrl).mock.calls.at(-1)![2]).toEqual({ expiresIn: 3600 });
+  });
+
   it("el texto de la tutela incluye el nombre de la persona", async () => {
     conRedaccion(redaccion());
     const r = await llamar({ caso: caso(), datos: datos() });

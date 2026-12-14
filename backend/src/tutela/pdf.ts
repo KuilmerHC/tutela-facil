@@ -8,8 +8,8 @@ const TAM = 12;
 const INTERLINEA = 16;
 
 // Las fuentes estándar solo codifican WinAnsi: quitamos lo demás (emojis, etc.).
-const limpiar = (t: string) =>
-  t.replace(/[^\x20-\x7E -ÿ–—‘’“”•…]/g, "");
+export const limpiar = (t: string) =>
+  t.replace(/\s+/g, " ").replace(/[^\x20-\x7E -ÿ–—‘’“”•…]/g, "");
 
 function partirLineas(texto: string, fuente: PDFFont, ancho: number): string[] {
   if (texto === "") return [""];
