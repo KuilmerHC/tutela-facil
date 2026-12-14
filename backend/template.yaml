@@ -68,7 +68,7 @@ Resources:
           Properties: { ApiId: !Ref Api, Path: /entrevista, Method: POST }
     Metadata:
       BuildMethod: esbuild
-      BuildProperties: { EntryPoints: [src/entrevista/handler.ts], Format: esm, OutExtension: [.js=.mjs], Target: es2022, Minify: true }
+      BuildProperties: { EntryPoints: [src/entrevista/handler.ts], Format: esm, OutExtension: [.js=.mjs], Target: es2022, Minify: true, Banner: ["js=import { createRequire } from 'module'; const require = createRequire(import.meta.url);"] }
 
   TutelaFn:
     Type: AWS::Serverless::Function
@@ -87,7 +87,7 @@ Resources:
           Properties: { ApiId: !Ref Api, Path: /tutela, Method: POST }
     Metadata:
       BuildMethod: esbuild
-      BuildProperties: { EntryPoints: [src/tutela/handler.ts], Format: esm, OutExtension: [.js=.mjs], Target: es2022, Minify: true }
+      BuildProperties: { EntryPoints: [src/tutela/handler.ts], Format: esm, OutExtension: [.js=.mjs], Target: es2022, Minify: true, Banner: ["js=import { createRequire } from 'module'; const require = createRequire(import.meta.url);"] }
 
   VozFn:
     Type: AWS::Serverless::Function
@@ -105,7 +105,7 @@ Resources:
           Properties: { ApiId: !Ref Api, Path: /voz, Method: POST }
     Metadata:
       BuildMethod: esbuild
-      BuildProperties: { EntryPoints: [src/voz/handler.ts], Format: esm, OutExtension: [.js=.mjs], Target: es2022, Minify: true }
+      BuildProperties: { EntryPoints: [src/voz/handler.ts], Format: esm, OutExtension: [.js=.mjs], Target: es2022, Minify: true, Banner: ["js=import { createRequire } from 'module'; const require = createRequire(import.meta.url);"] }
 
   TranscribirFn:
     Type: AWS::Serverless::Function
@@ -124,7 +124,7 @@ Resources:
           Properties: { ApiId: !Ref Api, Path: /transcribir, Method: POST }
     Metadata:
       BuildMethod: esbuild
-      BuildProperties: { EntryPoints: [src/transcribir/handler.ts], Format: esm, OutExtension: [.js=.mjs], Target: es2022, Minify: true }
+      BuildProperties: { EntryPoints: [src/transcribir/handler.ts], Format: esm, OutExtension: [.js=.mjs], Target: es2022, Minify: true, Banner: ["js=import { createRequire } from 'module'; const require = createRequire(import.meta.url);"] }
 
   EntrevistaLogs:
     Type: AWS::Logs::LogGroup

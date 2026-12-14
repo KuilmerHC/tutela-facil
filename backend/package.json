@@ -7,7 +7,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "build": "PATH=\"$PWD/node_modules/.bin:$PATH\" sam build",
-    "deploy": "sam deploy"
+    "deploy": "sam deploy",
+    "verify": "node scripts-verificar.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-bedrock-runtime": "^3.1189.0",
