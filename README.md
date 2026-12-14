@@ -53,7 +53,7 @@ flowchart LR
 | **Bedrock** | Entiende el relato libre, hace las preguntas que faltan y redacta los hechos y las peticiones de la tutela. Usa *tool use* para obtener JSON validado. |
 | **Polly** | Lee en voz alta cada pantalla y el resumen de la tutela. |
 | **Transcribe** | Convierte en texto lo que la persona dice por el micrófono. |
-| **S3** | Guarda el PDF y el audio de forma temporal. El bucket es privado, los enlaces firmados duran 10 minutos y los objetos se borran a las 24 horas. |
+| **S3** | Guarda el PDF y el audio de forma temporal. El bucket es privado, el enlace del PDF dura 1 hora y los objetos se borran a las 24 horas. |
 | **CloudWatch Logs** | Registros con retención de 7 días y sin datos personales. |
 
 ### Decisiones de diseño
