@@ -43,13 +43,29 @@ describe('reducir', () => {
     expect(e.mensaje).toBe('Ve a la Personería.')
   })
 
-  it('responder agrega la respuesta a la pregunta actual', () => {
-    const e = reducir(en({ pantalla: 'preguntas', preguntaActual: { pregunta: '¿Desde cuándo?' } }), {
+  it('responder guarda la respuesta y la confirma al llegar la siguiente pregunta', () => {
+    let e = reducir(en({ pantalla: 'preguntas', preguntaActual: { pregunta: '¿Desde cuándo?' } }), {
       tipo: 'RESPONDER',
       respuesta: 'Dos meses',
     })
-    expect(e.respuestas).toEqual([{ pregunta: '¿Desde cuándo?', respuesta: 'Dos meses' }])
     expect(e.cargando).toBe(true)
+    e = reducir(e, { tipo: 'RESULTADO_ENTREVISTA', salida: { estado: 'pregunta', pregunta: '¿Tienes la orden?' } })
+    expect(e.respuestas).toEqual([{ pregunta: '¿Desde cuándo?', respuesta: 'Dos meses' }])
+  })
+
+  it('responder de nuevo tras un error no duplica la respuesta', () => {
+    let e = en({ pantalla: 'preguntas', preguntaActual: { pregunta: '¿Desde cuándo?' } })
+    e = reducir(e, { tipo: 'RESPONDER', respuesta: 'Dos meses' })
+    e = reducir(e, { tipo: 'ERROR', mensaje: 'Falló' })
+    e = reducir(e, { tipo: 'RESPONDER', respuesta: 'Tres meses' })
+    e = reducir(e, { tipo: 'RESULTADO_ENTREVISTA', salida: { estado: 'pregunta', pregunta: '¿Tienes la orden?' } })
+    expect(e.respuestas).toEqual([{ pregunta: '¿Desde cuándo?', respuesta: 'Tres meses' }])
+  })
+
+  it('reintentar vuelve a mostrar que está cargando', () => {
+    const e = reducir(en({ pantalla: 'datos', error: 'Falló' }), { tipo: 'REINTENTAR' })
+    expect(e.cargando).toBe(true)
+    expect(e.error).toBeUndefined()
   })
 
   it('un error guarda el mensaje sin cambiar de pantalla', () => {
@@ -66,6 +82,7 @@ describe('reducir', () => {
     expect(e.resultado).toEqual(resultado)
   })
 })
+
 
 describe('pasoActual', () => {
   it('datos es el paso 4 de 6', () => {

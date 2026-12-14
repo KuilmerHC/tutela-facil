@@ -7,6 +7,8 @@ export interface Estado {
   categoria?: Categoria
   relato: string
   respuestas: RespuestaPrevia[]
+  /** Respuesta enviada que aún no confirma el servidor. */
+  pendiente?: RespuestaPrevia
   preguntaActual?: { pregunta: string; opciones?: string[] }
   caso?: Caso
   datos?: DatosPersona
@@ -26,6 +28,7 @@ export type Accion =
   | { tipo: 'CONFIRMAR' }
   | { tipo: 'CORREGIR' }
   | { tipo: 'ERROR'; mensaje: string }
+  | { tipo: 'REINTENTAR' }
   | { tipo: 'REINICIAR' }
 
 export const estadoInicial: Estado = { pantalla: 'bienvenida', relato: '', respuestas: [], cargando: false }
@@ -35,9 +38,10 @@ export function reducir(e: Estado, a: Accion): Estado {
     case 'INICIAR':
       return { ...estadoInicial, pantalla: 'que_paso' }
     case 'ENVIAR_RELATO':
-      return { ...e, categoria: a.categoria, relato: a.relato, respuestas: [], cargando: true, error: undefined }
+      return { ...e, categoria: a.categoria, relato: a.relato, respuestas: [], pendiente: undefined, cargando: true, error: undefined }
     case 'RESULTADO_ENTREVISTA': {
-      const base = { ...e, cargando: false, error: undefined }
+      const respuestas = e.pendiente ? [...e.respuestas, e.pendiente] : e.respuestas
+      const base = { ...e, respuestas, pendiente: undefined, cargando: false, error: undefined }
       const s = a.salida
       if (s.estado === 'pregunta') {
         return { ...base, pantalla: 'preguntas', preguntaActual: { pregunta: s.pregunta, opciones: s.opciones } }
@@ -49,7 +53,7 @@ export function reducir(e: Estado, a: Accion): Estado {
       if (!e.preguntaActual) return e
       return {
         ...e,
-        respuestas: [...e.respuestas, { pregunta: e.preguntaActual.pregunta, respuesta: a.respuesta }],
+        pendiente: { pregunta: e.preguntaActual.pregunta, respuesta: a.respuesta },
         cargando: true,
         error: undefined,
       }
@@ -63,6 +67,8 @@ export function reducir(e: Estado, a: Accion): Estado {
       return { ...e, pantalla: 'datos', resultado: undefined }
     case 'ERROR':
       return { ...e, cargando: false, error: a.mensaje }
+    case 'REINTENTAR':
+      return { ...e, cargando: true, error: undefined }
     case 'REINICIAR':
       return estadoInicial
   }

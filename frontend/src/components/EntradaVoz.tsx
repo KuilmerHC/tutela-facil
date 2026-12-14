@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { transcribirAudio } from '../api'
 
 type Modo = 'listo' | 'grabando' | 'procesando' | 'dictando'
@@ -8,10 +8,19 @@ const Reconocimiento = (): any => (window as any).SpeechRecognition ?? (window a
 
 const SIN_MICROFONO = 'No pudimos usar el micrófono. Puedes escribirlo aquí.'
 
-export function EntradaVoz({ onTexto }: { onTexto: (texto: string) => void }) {
+export function EntradaVoz({ onTexto, transcribir = transcribirAudio }: { onTexto: (texto: string) => void; transcribir?: (audio: Blob) => Promise<string> }) {
   const [modo, setModo] = useState<Modo>('listo')
   const [aviso, setAviso] = useState('')
   const grabador = useRef<MediaRecorder | null>(null)
+  const flujoActivo = useRef<MediaStream | null>(null)
+  // Tras un fallo de Transcribe, el siguiente intento usa el dictado del navegador.
+  const usarNavegador = useRef(false)
+
+  useEffect(() => () => {
+    if (grabador.current?.state === 'recording') grabador.current.onstop = null
+    grabador.current?.stop?.()
+    flujoActivo.current?.getTracks().forEach((t) => t.stop())
+  }, [])
 
   const dictarConNavegador = () => {
     const R = Reconocimiento()
@@ -33,9 +42,11 @@ export function EntradaVoz({ onTexto }: { onTexto: (texto: string) => void }) {
 
   const empezar = async () => {
     setAviso('')
+    if (usarNavegador.current && Reconocimiento()) return dictarConNavegador()
     if (typeof MediaRecorder === 'undefined' || !navigator.mediaDevices?.getUserMedia) return dictarConNavegador()
     try {
       const flujo = await navigator.mediaDevices.getUserMedia({ audio: true })
+      flujoActivo.current = flujo
       const tipo = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : ''
       if (!tipo) {
         flujo.getTracks().forEach((t) => t.stop())
@@ -48,11 +59,12 @@ export function EntradaVoz({ onTexto }: { onTexto: (texto: string) => void }) {
         flujo.getTracks().forEach((t) => t.stop())
         setModo('procesando')
         try {
-          const texto = await transcribirAudio(new Blob(partes, { type: 'audio/webm' }))
+          const texto = await transcribir(new Blob(partes, { type: 'audio/webm' }))
           if (texto) onTexto(texto)
           else setAviso('No escuchamos nada. Intenta de nuevo, hablando cerca del celular.')
           setModo('listo')
         } catch {
+          usarNavegador.current = true
           setAviso('No pudimos entender el audio. Vuelve a intentarlo o escríbelo aquí.')
           setModo('listo')
         }

@@ -49,7 +49,7 @@ export default function App() {
   }
 
   const reintentar = () => {
-    despachar({ tipo: 'ERROR', mensaje: '' })
+    despachar({ tipo: 'REINTENTAR' })
     ejecutar(ultimo.current)
   }
 
@@ -74,7 +74,7 @@ export default function App() {
             onResponder={responder}
           />
         )}
-        {e.pantalla === 'datos' && <Datos cargando={e.cargando} onEnviar={enviarDatos} />}
+        {e.pantalla === 'datos' && <Datos cargando={e.cargando} onEnviar={enviarDatos} inicial={e.datos} />}
         {e.pantalla === 'revision' && e.caso && e.resultado && (
           <Revision caso={e.caso} resultado={e.resultado} onConfirmar={() => despachar({ tipo: 'CONFIRMAR' })} onCorregir={() => despachar({ tipo: 'CORREGIR' })} />
         )}

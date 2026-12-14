@@ -49,6 +49,12 @@ describe('pantallas', () => {
     expect(screen.getByLabelText('Nombre completo')).toHaveValue('María Rodríguez Pérez')
   })
 
+  it('datos conserva lo escrito al volver a corregir', () => {
+    render(<Datos cargando={false} onEnviar={nada} inicial={{ nombre: 'Ana Gómez', cedula: '123', ciudad: 'Cali', eps: 'EPS X' }} />)
+    expect(screen.getByLabelText('Nombre completo')).toHaveValue('Ana Gómez')
+    expect(screen.getByLabelText('Ciudad donde vives')).toHaveValue('Cali')
+  })
+
   it('datos envía lo que se escribió', async () => {
     const onEnviar = vi.fn()
     render(<Datos cargando={false} onEnviar={onEnviar} />)
@@ -75,6 +81,37 @@ describe('EntradaVoz', () => {
     render(<EntradaVoz onTexto={nada} />)
     await userEvent.click(screen.getByRole('button', { name: /Hablar/ }))
     expect(await screen.findByText('No pudimos usar el micrófono. Puedes escribirlo aquí.')).toBeInTheDocument()
+  })
+})
+
+describe('EntradaVoz con micrófono', () => {
+  it('si Transcribe falla, el siguiente intento usa el dictado del navegador', async () => {
+    const getUserMedia = vi.fn(async () => ({ getTracks: () => [{ stop: () => {} }] }))
+    Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia }, configurable: true })
+    class GrabadorFalso {
+      static isTypeSupported = () => true
+      ondataavailable: ((e: { data: Blob }) => void) | null = null
+      onstop: (() => void) | null = null
+      start() {}
+      stop() {
+        this.ondataavailable?.({ data: new Blob(['x']) })
+        this.onstop?.()
+      }
+    }
+    vi.stubGlobal('MediaRecorder', GrabadorFalso)
+    const start = vi.fn()
+    vi.stubGlobal('webkitSpeechRecognition', class { start = start })
+
+    render(<EntradaVoz onTexto={nada} transcribir={() => Promise.reject(new Error('timeout'))} />)
+    await userEvent.click(screen.getByRole('button', { name: /Hablar/ }))
+    await userEvent.click(await screen.findByRole('button', { name: /Terminar de hablar/ }))
+    expect(await screen.findByText(/Vuelve a intentarlo/)).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: /Hablar/ }))
+    expect(start).toHaveBeenCalled()
+    expect(getUserMedia).toHaveBeenCalledTimes(1)
+    vi.unstubAllGlobals()
+    Object.defineProperty(navigator, 'mediaDevices', { value: undefined, configurable: true })
   })
 })
 

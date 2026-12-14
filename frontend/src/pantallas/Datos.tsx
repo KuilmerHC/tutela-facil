@@ -15,8 +15,8 @@ const CAMPOS: { id: keyof DatosPersona; etiqueta: string; ayuda?: string; opcion
 
 const vacio: DatosPersona = { nombre: '', cedula: '', ciudad: '', eps: '', direccion: '', correo: '' }
 
-export function Datos({ cargando, onEnviar }: { cargando: boolean; onEnviar: (d: DatosPersona) => void }) {
-  const [datos, setDatos] = useState<DatosPersona>(vacio)
+export function Datos({ cargando, onEnviar, inicial }: { cargando: boolean; onEnviar: (d: DatosPersona) => void; inicial?: DatosPersona }) {
+  const [datos, setDatos] = useState<DatosPersona>({ ...vacio, ...inicial })
   const titulo = 'Tus datos para el documento'
   const texto = 'El juez necesita saber quién presenta la tutela y contra qué EPS. No guardamos estos datos.'
 
