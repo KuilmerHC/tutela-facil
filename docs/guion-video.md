@@ -24,7 +24,7 @@ El problema es que hay que escribirla, con hechos, normas y pretensiones. Y las 
 
 ## 3. No es solo Colombia (1:20 – 1:40)
 
-[Pantalla: cuatro cifras, una por país]
+[Pantalla: tres cifras, una por país]
 
 Esto pasa en toda Latinoamérica. En Brasil, las demandas por salud casi se duplicaron en cuatro años y llegaron a más de 660 mil en 2024. En Costa Rica, llegan cerca de dos recursos de amparo por hora contra la Caja del Seguro Social. En Chile, en 2019 se presentaron más de 376 mil recursos contra las aseguradoras de salud.
 
