@@ -37,7 +37,7 @@ export async function transcribirAudio(
   audio: Blob,
   opts: { timeoutMs?: number; intervaloMs?: number } = {},
 ): Promise<string> {
-  const timeoutMs = opts.timeoutMs ?? 20000
+  const timeoutMs = opts.timeoutMs ?? 45000
   const intervaloMs = opts.intervaloMs ?? 2000
   const limite = Date.now() + timeoutMs
 

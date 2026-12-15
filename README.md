@@ -52,7 +52,7 @@ flowchart LR
 | **Lambda (Node.js 22, arm64)** | Cuatro funciones pequeñas sin servidor que mantener. Se definen con **AWS SAM**. |
 | **Bedrock** | Entiende el relato libre, hace las preguntas que faltan y redacta los hechos y las peticiones de la tutela. Usa *tool use* para obtener JSON validado. |
 | **Polly** | Lee en voz alta cada pantalla y el resumen de la tutela. |
-| **Transcribe** (opcional) | Convierte en texto lo que la persona dice por el micrófono. No está incluido en el plan gratuito de AWS, así que la demo usa el dictado del navegador. Se activa con `VITE_USAR_TRANSCRIBE=true`. |
+| **Transcribe** | Convierte en texto lo que la persona dice por el micrófono (español, ~15 s por mensaje). Si falla o tarda más de 45 s, la app usa el dictado del navegador. |
 | **S3** | Guarda el PDF y el audio de forma temporal. El bucket es privado, el enlace del PDF dura 1 hora y los objetos se borran a las 24 horas. |
 | **CloudWatch Logs** | Registros con retención de 7 días y sin datos personales. |
 

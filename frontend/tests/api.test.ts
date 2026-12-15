@@ -36,7 +36,7 @@ describe('api', () => {
     await expect(transcribirAudio(new Blob(['x']), { intervaloMs: 1 })).resolves.toBe('me negaron la insulina')
   })
 
-  it('transcribirAudio se rinde a los 20 segundos', async () => {
+  it('transcribirAudio se rinde a los 45 segundos', async () => {
     vi.useFakeTimers()
     vi.stubGlobal(
       'fetch',
@@ -49,8 +49,12 @@ describe('api', () => {
       }),
     )
     const promesa = transcribirAudio(new Blob(['x']))
+    let rechazada = false
+    promesa.catch(() => (rechazada = true))
     const verificacion = expect(promesa).rejects.toThrow('timeout')
-    await vi.advanceTimersByTimeAsync(21000)
+    await vi.advanceTimersByTimeAsync(30000)
+    expect(rechazada).toBe(false) // a los 30 s todavía espera: Transcribe tarda ~15 s
+    await vi.advanceTimersByTimeAsync(16000)
     await verificacion
   })
 })

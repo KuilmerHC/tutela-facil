@@ -10,7 +10,7 @@ El límite es 5:00 y pasarse descalifica, así que el guion apunta a 4:30. Graba
 ## 0:40–3:00 · Demo en vivo: el caso de María (datos ficticios)
 1. Bienvenida: pulsa **🔊 Escuchar** y deja que suene unos segundos.
 2. Elige **💊 Un medicamento** y luego **🎤 Hablar en vez de escribir**. Di: "Tengo 72 años, tengo diabetes y la EPS no me entrega la insulina desde hace dos meses."
-3. Muestra que el texto aparece y pulsa Continuar.
+3. Espera unos 15 segundos ("Entendiendo lo que dijiste…"): Transcribe devuelve el texto. Pulsa Continuar.
 4. Responde las preguntas con los botones grandes (qué hizo la EPS, desde cuándo, orden médica: Sí, riesgo grave: Sí).
 5. Datos: **Usar datos de ejemplo** y luego **Crear mi tutela**.
 6. Revisión: lee el resumen en lenguaje sencillo y haz scroll por la hoja de la tutela. Menciona: "pidió medida provisional porque es urgente".
@@ -22,7 +22,7 @@ El límite es 5:00 y pasarse descalifica, así que el guion apunta a 4:30. Graba
 - **Bedrock**: entrevista y redacción. Muestra unas 10 líneas de `backend/src/shared/bedrock.ts` (`toolChoice` fuerza la respuesta en JSON validado).
 - **Respaldo automático** (`conRespaldo` en el mismo archivo): "AWS todavía no habilita modelos de Bedrock en cuentas nuevas como la nuestra (lo confirmó AWS Support). Por eso diseñamos un modo guiado: si Bedrock no responde, la Lambda hace preguntas fijas y redacta con plantilla. La persona nunca se queda sin su tutela, y cuando AWS habilite Bedrock la IA se activa sin cambiar código." (Esto es un punto fuerte: resiliencia.)
 - "La IA solo redacta hechos y pretensiones; la estructura legal es una plantilla fija. El nombre y la cédula nunca se envían al modelo."
-- **Polly** lee cada pantalla (voz Lupe). La voz del usuario se dicta con el navegador; **Transcribe** queda integrado y se activa con una variable cuando la cuenta lo permita. **S3** guarda el PDF por 24 horas y lo entrega con un enlace que vence en 1 hora.
+- **Polly** lee cada pantalla (voz Lupe). **Transcribe** convierte en texto lo que la persona dice por el micrófono. **S3** guarda el PDF por 24 horas y lo entrega con un enlace que vence en 1 hora.
 - Pruebas: 95 pruebas automáticas (muestra `npm test` en verde).
 
 ## 4:10–4:30 · Cierre

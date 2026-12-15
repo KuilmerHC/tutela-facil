@@ -62,7 +62,7 @@ Los registros (logs) van a Amazon CloudWatch Logs.
 | **Amazon Bedrock** | El servicio de AWS para usar modelos de IA como Claude o Amazon Nova. | Entender el relato libre, hacer las preguntas que faltan y redactar los hechos de la tutela. **Está integrado, pero AWS aún no lo habilita en nuestra cuenta** (ver sección 7). |
 | **Amazon Polly** | Convierte texto en voz. | El botón 🔊 Escuchar, con la voz "Lupe" en español. |
 | **Amazon S3** | Almacenamiento de archivos. | Guardar el PDF de la tutela de forma temporal. Se borra a las 24 horas y el enlace de descarga dura 1 hora. |
-| **Amazon Transcribe** | Convierte voz en texto. | Está integrado en el código, pero **apagado**, porque el plan gratuito no lo incluye. En su lugar usamos el dictado del navegador. |
+| **Amazon Transcribe** | Convierte voz en texto. | El botón "Hablar en vez de escribir": graba el audio, lo sube a S3 y Transcribe devuelve el texto en unos 15 segundos. Se activó al pasar la cuenta a plan de pago. |
 | **AWS SAM y CloudFormation** | "Infraestructura como código": un archivo describe todos los recursos y AWS los crea solos. | `backend/template.yaml` crea la API, las 4 Lambdas, el bucket de S3, los permisos y los logs con un solo comando. |
 | **Amazon CloudWatch Logs** | Donde quedan los registros de las Lambdas. | Diagnosticar errores. Los registros se guardan 7 días y **nunca incluyen datos personales**. |
 
@@ -109,7 +109,7 @@ Así funciona cuando María toca "Crear mi tutela":
 | La cuenta de AWS apareció "cerrada", porque se cerró el "proyecto" por error. | Pedimos a AWS Support reabrirla y la reabrieron. En la nueva experiencia de AWS, cada cuenta vive dentro de un "proyecto". |
 | El plan gratuito no permite "características avanzadas" (usuarios IAM, varias regiones) sin pasar a plan de pago, y ese cambio es irreversible. | No lo activamos. Usamos `aws login`, que conecta la terminal con la sesión de la consola, y trabajamos en la región asignada: **us-east-2 (Ohio)**. |
 | **Bedrock bloqueado**: todos los modelos respondían "Operation not allowed" y AWS Support dijo que por ahora no lo habilita para cuentas nuevas. | Construimos el **modo guiado** como respaldo automático. La app funciona completa y la IA queda lista para activarse. |
-| Amazon Transcribe no está en el plan gratuito. | Lo dejamos integrado pero apagado (variable `VITE_USAR_TRANSCRIBE`) y usamos el dictado del navegador. |
+| Amazon Transcribe no está en el plan gratuito. | Pasamos la cuenta a plan de pago, con límite de gasto de USD 20 (los créditos se conservan), y lo activamos (`VITE_USAR_TRANSCRIBE=true`). Subimos el tiempo de espera a 45 s porque tarda unos 15 s. |
 | La voz neural de Polly no existe en us-east-2. | Usamos la voz Lupe con el motor estándar. Se puede cambiar con la variable `POLLY_ENGINE`. |
 | **Ninguna Lambda arrancaba en AWS**: el empaquetado en formato de módulo ES rompía el SDK de AWS. Lo detectó la revisión final de código. | Agregamos un "banner" de `createRequire` en `template.yaml` y un script (`npm run verify`) que carga cada función empaquetada como lo haría Lambda. |
 | La revisión de seguridad encontró que se podían subir audios gigantes. | Ahora S3 rechaza audios de más de 5 MB desde la subida (POST firmado con límite de tamaño) y además se verifica el tamaño antes de transcribir. |
@@ -187,7 +187,7 @@ Al final, SAM muestra `ApiUrl`. La actual es `https://6kb0b7rc4a.execute-api.us-
 
 ### Frontend (Amplify)
 ```bash
-scripts/desplegar-frontend.sh dp3jrjzr1d4j2 https://6kb0b7rc4a.execute-api.us-east-2.amazonaws.com us-east-2
+VITE_USAR_TRANSCRIBE=true scripts/desplegar-frontend.sh dp3jrjzr1d4j2 https://6kb0b7rc4a.execute-api.us-east-2.amazonaws.com us-east-2
 ```
 
 ### Si algún día AWS habilita Bedrock
@@ -207,7 +207,7 @@ aws amplify delete-app --app-id dp3jrjzr1d4j2 --region us-east-2
 
 ## 10. Costos
 
-Con el plan gratuito, AWS no puede cobrarte más que tus créditos. El uso real del hackathon es de centavos:
+La cuenta está en plan de pago con un **límite de gasto de USD 20**: si se alcanza, AWS pausa el proyecto en vez de seguir cobrando. Mientras haya créditos, el gasto sale de ellos. El uso real del hackathon es de centavos:
 - **Lambda, API Gateway y S3:** dentro de la capa gratuita.
 - **Polly:** unos USD 4 por cada millón de caracteres con el motor estándar. La demo usa muy pocos.
 - **Amplify Hosting:** centavos por el tráfico de la demo.
