@@ -20,7 +20,7 @@ El límite es 5:00 y pasarse descalifica, así que el guion apunta a 4:30. Graba
 - (Pantalla: diagrama del README)
 - Amplify publica el sitio. API Gateway recibe las solicitudes y limita el abuso. Hay cuatro Lambdas definidas con SAM.
 - **Bedrock**: entrevista y redacción. Muestra unas 10 líneas de `backend/src/shared/bedrock.ts` (`toolChoice` fuerza la respuesta en JSON validado).
-- **Respaldo automático** (`conRespaldo` en el mismo archivo): "Nuestra cuenta nueva todavía no tiene acceso a modelos de Bedrock (caso abierto con AWS Support). Por eso diseñamos un modo guiado: si Bedrock no responde, la Lambda hace preguntas fijas y redacta con plantilla. La persona nunca se queda sin su tutela, y cuando AWS habilite Bedrock la IA se activa sin cambiar código." (Esto es un punto fuerte: resiliencia.)
+- **Respaldo automático** (`conRespaldo` en el mismo archivo): "AWS todavía no habilita modelos de Bedrock en cuentas nuevas como la nuestra (lo confirmó AWS Support). Por eso diseñamos un modo guiado: si Bedrock no responde, la Lambda hace preguntas fijas y redacta con plantilla. La persona nunca se queda sin su tutela, y cuando AWS habilite Bedrock la IA se activa sin cambiar código." (Esto es un punto fuerte: resiliencia.)
 - "La IA solo redacta hechos y pretensiones; la estructura legal es una plantilla fija. El nombre y la cédula nunca se envían al modelo."
 - **Polly** lee cada pantalla (voz Lupe). La voz del usuario se dicta con el navegador; **Transcribe** queda integrado y se activa con una variable cuando la cuenta lo permita. **S3** guarda el PDF por 24 horas y lo entrega con un enlace que vence en 1 hora.
 - Pruebas: 95 pruebas automáticas (muestra `npm test` en verde).

@@ -62,7 +62,7 @@ flowchart LR
 - **Los datos personales no van a la IA.** El nombre y la cédula se agregan después, en la plantilla.
 - **No hay base de datos.** El caso vive solo en el navegador.
 - **El modelo se puede cambiar.** `ModelId` es un parámetro, así que se puede usar Amazon Nova o Claude en Bedrock sin tocar código.
-- **Respaldo automático sin IA.** Si Amazon Bedrock no está disponible (por ejemplo, en cuentas nuevas sin acceso a modelos), las Lambdas pasan solas a un **modo guiado**: 5 preguntas fijas por tipo de caso y una redacción de plantilla. La persona recibe la misma tutela. Cuando Bedrock se habilita, la IA vuelve a funcionar sin cambiar código.
+- **Respaldo automático sin IA.** Si Amazon Bedrock no está disponible (como pasa hoy en la cuenta de la demo: AWS Support confirmó que aún no habilita modelos para cuentas nuevas), las Lambdas pasan solas a un **modo guiado**: 5 preguntas fijas por tipo de caso y una redacción de plantilla. La persona recibe la misma tutela. Cuando Bedrock se habilita, la IA vuelve a funcionar sin cambiar código.
 - **Hay respaldos.** Si Polly falla, se usa la voz del navegador. Si Transcribe falla, se usa el dictado del navegador o se puede escribir.
 
 ## Estructura
