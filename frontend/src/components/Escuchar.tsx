@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { sintetizar } from '../api'
+import { paraVoz } from '../voz'
 
 const cache = new Map<string, string>()
 
@@ -33,7 +34,7 @@ export function Escuchar({ texto }: { texto: string }) {
     try {
       let url = cache.get(texto)
       if (!url) {
-        url = await sintetizar(texto)
+        url = await sintetizar(paraVoz(texto))
         cache.set(texto, url)
       }
       audio.current = new Audio(url)
@@ -43,7 +44,7 @@ export function Escuchar({ texto }: { texto: string }) {
     } catch {
       // Si Polly no responde, usamos la voz del navegador.
       setEstado('sonando')
-      hablarConNavegador(texto, () => setEstado('quieto'))
+      hablarConNavegador(paraVoz(texto), () => setEstado('quieto'))
     }
   }
 
