@@ -10,23 +10,23 @@ El texto está pensado para leerse en voz alta a ritmo tranquilo (unas 145 palab
 
 [Pantalla: bienvenida de TutelaFácil]
 
-Esta es María. Tiene 72 años, vive en Bogotá y tiene diabetes. Necesita insulina todos los días, pero hace dos meses su EPS dejó de entregársela. Ha ido tres veces a la farmacia, ha llamado, ha puesto quejas, y la respuesta siempre es la misma: "no hay autorización". El mes pasado terminó en urgencias con el azúcar por las nubes. María no tiene abogado, no tiene dinero para pagar uno y no sabe por dónde empezar.
+Esta es María. Tiene 72 años, vive en Bogotá y tiene diabetes. Necesita insulina todos los días, pero hace dos meses su EPS dejó de entregársela. Ha ido a la farmacia, ha llamado, ha puesto quejas, y siempre le dicen: "no hay autorización". El mes pasado terminó en urgencias. María no tiene abogado ni sabe por dónde empezar.
 
 ## 2. El problema en Colombia y qué es una tutela (0:30 – 1:20)
 
 [Pantalla: cifras sobre fondo simple, o el README]
 
-La historia de María es la de miles de personas en Colombia. En 2025 se presentaron más de 312 mil tutelas por salud, casi una de cada tres tutelas del país, y las EPS recibieron más de 2 millones de quejas, la mayoría por servicios y citas negadas o demoradas.
+Su historia es la de miles de colombianos. En 2025 se presentaron más de 312 mil tutelas por salud, casi una de cada tres tutelas del país, y las EPS recibieron más de 2 millones de quejas, sobre todo por servicios y citas negadas.
 
-¿Y qué es una tutela? Es una acción que creó la Constitución de 1991, en su artículo 86, para que cualquier persona le pida a un juez que proteja un derecho fundamental cuando se lo están vulnerando. Desde la Ley 1751 de 2015, la salud es un derecho fundamental. La tutela es gratis, no necesita abogado, el juez tiene que decidir en máximo diez días y, si hay urgencia, puede ordenar una medida provisional de inmediato.
+¿Y qué es una tutela? Es la acción del artículo 86 de la Constitución para que cualquier persona le pida a un juez proteger un derecho fundamental. Desde la Ley 1751 de 2015, la salud es un derecho fundamental. La tutela es gratis, no necesita abogado, el juez tiene que decidir en máximo diez días y, si hay urgencia, puede ordenar una medida provisional de inmediato.
 
-El problema es que hay que escribirla. Hay que saber qué poner, en qué orden y con qué normas. Y las personas que más la necesitan son las que menos herramientas tienen: en Colombia, solo el 18 % de los mayores de 65 años usa internet con regularidad.
+El problema es que hay que escribirla, con hechos, normas y pretensiones. Y las personas que más la necesitan son las que menos herramientas tienen: en Colombia, solo el 18 % de los mayores de 65 años usa internet con regularidad.
 
 ## 3. No es solo Colombia (1:20 – 1:40)
 
 [Pantalla: cuatro cifras, una por país]
 
-Esto pasa en toda Latinoamérica. En Brasil, las demandas por salud casi se duplicaron en cuatro años y llegaron a más de 660 mil en 2024. En Costa Rica, llegan cerca de dos recursos de amparo por hora contra la Caja del Seguro Social. En Chile, en 2019 se presentaron más de 376 mil recursos contra las aseguradoras de salud. En toda la región, la gente tiene que ir a un juez para que le cumplan.
+Esto pasa en toda Latinoamérica. En Brasil, las demandas por salud casi se duplicaron en cuatro años y llegaron a más de 660 mil en 2024. En Costa Rica, llegan cerca de dos recursos de amparo por hora contra la Caja del Seguro Social. En Chile, en 2019 se presentaron más de 376 mil recursos contra las aseguradoras de salud.
 
 ## 4. La demo: TutelaFácil ayuda a María (1:40 – 3:15)
 
@@ -34,27 +34,27 @@ Esto pasa en toda Latinoamérica. En Brasil, las demandas por salud casi se dupl
 
 Por eso creamos TutelaFácil: un asistente que acompaña a la persona, paso a paso, hasta tener su tutela lista para radicar.
 
-[Pulsar "Escuchar"] Cada pantalla se puede escuchar en voz alta, para quien no lee bien o no ve bien.
+[Pulsar "Escuchar"] Cada pantalla se puede escuchar en voz alta.
 
-[Elegir "Un medicamento", luego "Hablar en vez de escribir"] María no tiene que escribir: lo dice con su voz. [Decir: "Tengo 72 años, tengo diabetes y la EPS no me entrega la insulina desde hace dos meses."] Unos segundos después, su relato aparece escrito.
+[Elegir "Un medicamento", luego "Hablar en vez de escribir"] María no tiene que escribir: lo dice con su voz. [Decir: "Tengo 72 años, tengo diabetes y la EPS no me entrega la insulina desde hace dos meses."]
 
-[Responder las preguntas con los botones grandes] Luego la app le hace preguntas sencillas, con botones grandes: qué hizo la EPS, desde cuándo espera, si tiene la orden del médico. Y la más importante: si la demora pone en riesgo su vida. María responde que sí, es grave.
+[Responder las preguntas con los botones grandes] Luego responde preguntas sencillas con botones grandes: qué hizo la EPS, desde cuándo espera, si tiene la orden médica. Y la más importante: si la demora pone en riesgo su vida. María responde que sí, es grave.
 
 [Datos: "Usar datos de ejemplo" y "Crear mi tutela"] Escribe sus datos y la app redacta la tutela.
 
-[Revisión: bajar por la hoja] Primero le explica en palabras simples qué va a pedir. Luego le muestra el documento completo: hechos, derechos vulnerados, normas y pretensiones. Como el caso es grave, la tutela pide una medida provisional para que el juez ordene la entrega de la insulina sin esperar el fallo.
+[Revisión: bajar por la hoja] Primero le explica en palabras simples qué va a pedir y luego muestra el documento completo. Como el caso es grave, la tutela pide una medida provisional para que el juez ordene la entrega de la insulina sin esperar el fallo.
 
-[Listo: sello, "Descargar", lista de papeles] Al final, María descarga su PDF, ve la lista de papeles que debe adjuntar y las dos formas de radicarla: en línea o en cualquier juzgado. Lo que antes le parecía imposible, lo hizo en diez minutos.
+[Listo: sello, "Descargar", lista de papeles] Al final, María descarga su PDF, ve la lista de papeles que debe adjuntar y las dos formas de radicarla: en línea o en cualquier juzgado.
 
 ## 5. Cómo usamos AWS (3:15 – 4:15)
 
 [Pantalla: diagrama de arquitectura del README]
 
-Todo corre en AWS, sin servidores. Amplify publica el sitio. API Gateway recibe las solicitudes y limita el abuso. Cuatro funciones Lambda, definidas como infraestructura con SAM y CloudFormation, hacen el trabajo. Amazon Transcribe convierte la voz de María en texto, y Amazon Polly lee cada pantalla en voz alta. Amazon S3 guarda el PDF solo por 24 horas y lo entrega con un enlace que vence en una hora. CloudWatch registra los errores sin guardar datos personales.
+Todo corre en AWS, sin servidores. Amplify publica el sitio. API Gateway recibe las solicitudes y limita el abuso. Cuatro funciones Lambda, definidas como infraestructura con SAM y CloudFormation, hacen el trabajo. Amazon Transcribe convierte la voz de María en texto, y Amazon Polly lee cada pantalla en voz alta. Amazon S3 guarda el PDF solo 24 horas, y CloudWatch registra errores sin datos personales.
 
 [Pantalla: backend/src/shared/bedrock.ts]
 
-La entrevista y la redacción están integradas con Amazon Bedrock. AWS todavía no habilita modelos de Bedrock en cuentas nuevas como la nuestra, así que diseñamos un respaldo: si Bedrock no responde, la Lambda sigue con una entrevista guiada y una plantilla legal fija. María nunca se queda sin su tutela, y cuando AWS habilite el modelo, la IA se activa sin cambiar una línea de código. Además, el nombre y la cédula nunca se envían al modelo.
+La entrevista y la redacción están integradas con Amazon Bedrock. AWS todavía no habilita Bedrock en cuentas nuevas como la nuestra, así que diseñamos un respaldo: si Bedrock no responde, la Lambda sigue con una entrevista guiada y una plantilla legal fija. María nunca se queda sin su tutela, y cuando AWS habilite el modelo, la IA se activa sin cambiar código. El nombre y la cédula nunca se envían al modelo.
 
 [Pantalla: pruebas en verde] El proyecto tiene 95 pruebas automáticas.
 
